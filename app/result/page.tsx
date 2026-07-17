@@ -193,13 +193,10 @@ export default async function ResultPage({
           {result.allowsShare && <SaveCardButton />}
           <ShareRow />
           {result.allowsShare && (
+            // 카카오 공유도 받는 사람이 본다 → 관계·금액 노출 금지(OG 미리보기와 동일 원칙).
             <KakaoShareButton
-              title={`${meta.label} · ${relationLabel(result.eventType, result.relation)} 축의금`}
-              description={
-                result.recommended !== null
-                  ? `추천 ${result.recommended}만원. 통계·관습 기반 참고용이에요.`
-                  : "경조사비 참고 가이드예요."
-              }
+              title="축의금"
+              description="관계와 상황만 고르면 3초 만에 추천 금액과 범위·근거·매너 팁까지. 통계·관습 기반 참고용."
             />
           )}
         </section>
