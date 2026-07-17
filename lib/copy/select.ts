@@ -4,7 +4,7 @@
 // 결정적 변형을 고른다. AI 호출 없음, 사전 생성 풀에서만 뽑는다.
 // ⚠️ 유머는 결혼·돌·개업만(allowsHumor). 장례·환갑은 null.
 
-import type { BongtuResult } from "@/lib/bongtu-engine";
+import type { BongtuResult, ReasonCode } from "@/lib/bongtu-engine";
 import { REASON_TEXT } from "./reasons";
 import { MANNER_TIPS } from "./tips";
 import { HUMOR_LINES, amountBand, type HumorType } from "./humor";
@@ -15,9 +15,17 @@ function at<T>(arr: T[], i: number): T {
   return arr[((i % arr.length) + arr.length) % arr.length];
 }
 
+/** 근거 한 줄 — 화면에서 코드로 관련 가이드를 링크하므로 코드를 함께 준다. */
+export interface ReasonLine {
+  code: ReasonCode;
+  text: string;
+}
+
 /** 근거 코드 → 근거 문구(우선순위 순, 기본 최대 3줄). */
-export function selectReasons(result: BongtuResult, max = 3): string[] {
-  return result.reasons.map((code) => REASON_TEXT[code]).slice(0, max);
+export function selectReasons(result: BongtuResult, max = 3): ReasonLine[] {
+  return result.reasons
+    .slice(0, max)
+    .map((code) => ({ code, text: REASON_TEXT[code] }));
 }
 
 /**
@@ -38,8 +46,8 @@ export function selectMannerTip(result: BongtuResult): string {
 }
 
 export interface ResultCopy {
-  /** 근거 문구(2~3줄). */
-  reasons: string[];
+  /** 근거 문구(2~3줄, 코드 동반). */
+  reasons: ReasonLine[];
   /** 유머 한 줄(결혼·돌·개업만, 그 외 null). */
   humor: string | null;
   /** 매너 팁 한 줄. */

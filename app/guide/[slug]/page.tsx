@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getGuide, GUIDE_SLUGS } from "@/lib/content/guides";
+import { getGuide, GUIDE_SLUGS, relatedGuides } from "@/lib/content/guides";
 import { TrackView } from "@/components/analytics/TrackView";
 import { PageAds } from "@/components/AdRails";
 
@@ -32,6 +32,7 @@ export default async function GuidePage({ params }: { params: Params }) {
   if (!guide) notFound();
 
   const calm = guide.tone === "calm";
+  const related = relatedGuides(guide.slug);
 
   return (
     <main className="mx-auto w-full max-w-md px-5 py-8">
@@ -81,6 +82,32 @@ export default async function GuidePage({ params }: { params: Params }) {
           ))}
         </div>
       </section>
+
+      {/* 관련 가이드 — 가이드 간 회유·내부 링크 */}
+      {related.length > 0 && (
+        <section className="mt-9">
+          <h2 className="mb-3 text-lg font-bold text-ink">관련 가이드</h2>
+          <div className="flex flex-col gap-2">
+            {related.map((r) => (
+              <Link
+                key={r.slug}
+                href={`/guide/${r.slug}`}
+                className="paper-card flex items-center gap-3 px-4 py-3 transition hover:border-ink/40"
+              >
+                <span className="flex-1">
+                  <span className="block text-sm font-semibold text-ink">
+                    {r.keyword}
+                  </span>
+                  <span className="block text-xs text-ink-faint">{r.metaTitle}</span>
+                </span>
+                <span className="text-ink-faint" aria-hidden>
+                  ›
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Link
         href="/"

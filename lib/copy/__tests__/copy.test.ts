@@ -156,12 +156,13 @@ describe("selectHumor — 결혼·돌·개업만", () => {
 });
 
 describe("selectReasons — 근거 코드 → 문구", () => {
-  it("최대 3줄, 순서 유지", () => {
+  it("최대 3줄, 순서 유지, 코드 동반", () => {
     const r = buildBongtu({ eventType: "wedding", relation: "close_friend" });
     const lines = selectReasons(r);
     expect(lines.length).toBeGreaterThanOrEqual(1);
     expect(lines.length).toBeLessThanOrEqual(3);
-    expect(lines[0]).toBe(REASON_TEXT.BASE_BAND);
+    expect(lines[0].code).toBe("BASE_BAND");
+    expect(lines[0].text).toBe(REASON_TEXT.BASE_BAND);
   });
 
   it("품앗이면 첫 줄이 RECIPROCAL_FIRST 문구", () => {
@@ -170,7 +171,9 @@ describe("selectReasons — 근거 코드 → 문구", () => {
       relation: "close_friend",
       reciprocal: true,
     });
-    expect(selectReasons(r)[0]).toBe(REASON_TEXT.RECIPROCAL_FIRST);
+    const first = selectReasons(r)[0];
+    expect(first.code).toBe("RECIPROCAL_FIRST");
+    expect(first.text).toBe(REASON_TEXT.RECIPROCAL_FIRST);
   });
 });
 

@@ -1,6 +1,11 @@
 // SEO 가이드 콘텐츠 — 검색 유입 본체("결혼식 축의금" 등). 정적 생성.
 // 톤: 정보성·참고용. 금액을 정답처럼 단정하지 않는다("일반적으로 ~ 편입니다").
 // 장례 가이드는 tone:"calm" — 느낌표·유머 없이 정중·건조하게.
+//
+// 파일 하단에 결과 화면 → 가이드 진입 동선 매핑을 함께 둔다.
+
+import type { EventType, ReasonCode } from "@/lib/bongtu-engine";
+import { JOMUN_GUIDE_URL } from "@/lib/config/links";
 
 export interface GuideSection {
   h: string;
@@ -239,4 +244,70 @@ export const GUIDE_SLUGS = GUIDES.map((g) => g.slug);
 
 export function getGuide(slug: string): Guide | undefined {
   return BY_SLUG[slug];
+}
+
+// ── 가이드 진입 동선 매핑 ──────────────────────────────
+// 가이드는 검색 유입 본체이자 "왜 이 금액인지"의 근거다. 결과 화면에서 자연스럽게
+// 이어지도록 (유형·근거코드 → 가이드) 매핑을 여기 모은다.
+
+/** 장례 가이드 slug — 결과에서는 JOMUN_GUIDE_URL config 를 통해 링크한다. */
+export const FUNERAL_GUIDE_SLUG = "장례식-조의금";
+
+/**
+ * 결과 화면에서 가이드로 가는 href.
+ * 장례 가이드는 config 상수(JOMUN_GUIDE_URL)를 거쳐 추후 허브 칼럼으로 교체 가능.
+ */
+export function guideHref(slug: string): string {
+  return slug === FUNERAL_GUIDE_SLUG ? JOMUN_GUIDE_URL : `/guide/${slug}`;
+}
+
+/**
+ * 유형별 "함께 보면 좋은 가이드" 카드.
+ * ※ 장례는 별도의 "조문 예절 가이드 보기" 버튼이 장례식-조의금을 이미 가리키므로
+ *    여기서는 중복을 피해 봉투·계좌이체만 노출한다.
+ * ※ 환갑·칠순은 전용 가이드 없음(기획 결정) → 공통 가이드만.
+ */
+export const GUIDES_BY_EVENT: Record<EventType, string[]> = {
+  wedding: ["결혼식-축의금", "봉투-쓰는-법", "계좌이체-매너"],
+  dol: ["돌잔치-축하금", "봉투-쓰는-법"],
+  opening: ["개업-축하", "봉투-쓰는-법"],
+  hwangap: ["봉투-쓰는-법", "계좌이체-매너"],
+  funeral: ["봉투-쓰는-법", "계좌이체-매너"],
+};
+
+/** 유형의 대표 가이드 — 기본 밴드(BASE_BAND) 근거가 가리킬 곳. 없으면 링크 생략. */
+export const PRIMARY_GUIDE_BY_EVENT: Partial<Record<EventType, string>> = {
+  wedding: "결혼식-축의금",
+  funeral: FUNERAL_GUIDE_SLUG,
+  dol: "돌잔치-축하금",
+  opening: "개업-축하",
+  // hwangap: 전용 가이드 없음
+};
+
+/** 근거 코드 → 그 규칙을 설명하는 가이드. 근거 문구 옆 "자세히" 링크에 쓴다. */
+export const GUIDE_BY_REASON: Partial<Record<ReasonCode, string>> = {
+  PREMIUM_VENUE: "결혼식-축의금",
+  PLUS_ONE: "결혼식-축의금",
+  RECIPROCAL_FIRST: "결혼식-축의금",
+  RECIPROCAL_MATCH: "결혼식-축의금",
+  ABSENT_STEP_DOWN: "계좌이체-매너",
+  ODD_SNAP: "봉투-쓰는-법",
+  OPENING_GIFT_ALT: "개업-축하",
+};
+
+/** 가이드 상세 하단 "관련 가이드" 2개. */
+export const RELATED_GUIDES: Record<string, string[]> = {
+  "결혼식-축의금": ["봉투-쓰는-법", "계좌이체-매너"],
+  "장례식-조의금": ["봉투-쓰는-법", "계좌이체-매너"],
+  "돌잔치-축하금": ["봉투-쓰는-법", "결혼식-축의금"],
+  "개업-축하": ["봉투-쓰는-법", "계좌이체-매너"],
+  "봉투-쓰는-법": ["결혼식-축의금", "계좌이체-매너"],
+  "계좌이체-매너": ["봉투-쓰는-법", "결혼식-축의금"],
+};
+
+/** 관련 가이드 객체 목록(존재하는 것만). */
+export function relatedGuides(slug: string): Guide[] {
+  return (RELATED_GUIDES[slug] ?? [])
+    .map((s) => BY_SLUG[s])
+    .filter((g): g is Guide => !!g);
 }

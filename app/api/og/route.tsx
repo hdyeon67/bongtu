@@ -90,9 +90,12 @@ async function render(req: Request): Promise<Response> {
     return new ImageResponse(
       (
         <div style={base(PAPER)}>
-          <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: "#6b6b6b" }}>
-            {meta.label} · {relLabel}
-          </div>
+          {/* 관계 분류는 링크 미리보기에 노출하지 않는다(받는 사람이 봄). 저장 카드에만 표시. */}
+          {isCard ? (
+            <div style={{ display: "flex", fontSize: 30, fontWeight: 700, color: "#6b6b6b" }}>
+              {meta.label} · {relLabel}
+            </div>
+          ) : null}
           <div
             style={{
               display: "flex",
@@ -105,7 +108,7 @@ async function render(req: Request): Promise<Response> {
             삼가 고인의 명복을 빕니다
           </div>
           <div style={{ display: "flex", marginTop: 26, fontSize: 24, color: "#8a8177" }}>
-            축의금 계산기 · bongtu.fineboll.com
+            축의금 계산기
           </div>
         </div>
       ),
@@ -130,9 +133,12 @@ async function render(req: Request): Promise<Response> {
             border: `5px solid ${INK}`,
           }}
         >
-          <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: INK }}>
-            {meta.label} · {relLabel}
-          </div>
+          {/* 관계 분류("그냥 아는 사이" 등)는 링크 미리보기에 노출하지 않는다 — 받는 사람이 봄. */}
+          {isCard ? (
+            <div style={{ display: "flex", fontSize: 28, fontWeight: 700, color: INK }}>
+              {meta.label} · {relLabel}
+            </div>
+          ) : null}
           <div
             style={{
               display: "flex",
@@ -144,25 +150,29 @@ async function render(req: Request): Promise<Response> {
               color: INK,
             }}
           >
-            {humor ?? amountText}
+            {/* 유머 문구가 없으면 저장 카드는 금액을, 링크 미리보기는 금액 대신 중립 문구를 쓴다. */}
+            {humor ?? (isCard ? amountText : "얼마 낼지 고민될 때")}
           </div>
-          <div
-            style={{
-              display: "flex",
-              marginTop: 30,
-              padding: "10px 24px",
-              borderRadius: 999,
-              background: PAPER,
-              fontSize: 30,
-              fontWeight: 700,
-              color: INK,
-            }}
-          >
-            {amountText}
-          </div>
+          {/* 금액도 링크 미리보기엔 숨긴다(내가 얼마 낼지 공개되면 곤란). 저장 카드에만 표시. */}
+          {isCard ? (
+            <div
+              style={{
+                display: "flex",
+                marginTop: 30,
+                padding: "10px 24px",
+                borderRadius: 999,
+                background: PAPER,
+                fontSize: 30,
+                fontWeight: 700,
+                color: INK,
+              }}
+            >
+              {amountText}
+            </div>
+          ) : null}
         </div>
         <div style={{ display: "flex", marginTop: 26, fontSize: 24, fontWeight: 700, color: INK }}>
-          축의금 계산기 · bongtu.fineboll.com
+          축의금 계산기
         </div>
       </div>
     ),
@@ -184,14 +194,66 @@ function base(bg: string): CSSProperties {
   };
 }
 
+// 홈/기본 공유 OG — 경조사 봉투 모티프.
+//   조사 근거: 한국 경조사 봉투는 '민무늬 흰(크림) 봉투 + 앞면 중앙 세로 문구'가 관례이자 격식.
+//   빨간 봉투는 쓰지 않는다(중국 훙바오와 다름). 문구는 결혼 한정(축 결혼) 대신 경조사 전체에
+//   걸치는 중립 한글로. URL 은 넣지 않는다.
 function BrandCard() {
+  const vertical = ["마", "음", "을", "담", "아"];
   return (
-    <div style={base(PAPER)}>
-      <div style={{ display: "flex", fontSize: 60, fontWeight: 700, color: INK }}>
-        축의금 계산기
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        background: "#f3ece0",
+        padding: "48px 84px",
+        fontFamily: "Pretendard",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
+        <div style={{ display: "flex", fontSize: 104, fontWeight: 700, color: INK }}>
+          축의금 계산기
+        </div>
+        <div style={{ display: "flex", marginTop: 22, fontSize: 38, color: "#575049" }}>
+          경조사비 얼마 낼까
+        </div>
       </div>
-      <div style={{ display: "flex", marginTop: 18, fontSize: 28, color: "#8a8177" }}>
-        경조사비 얼마 낼까 · bongtu.fineboll.com
+
+      {/* 경조사 봉투 (세로형, 크림 + 잉크 외곽) */}
+      <div
+        style={{
+          display: "flex",
+          width: 320,
+          height: 440,
+          alignItems: "center",
+          justifyContent: "center",
+          border: `3px solid ${INK}`,
+          borderRadius: 8,
+          background: PAPER,
+        }}
+      >
+        {/* 앞면 중앙 세로 문구 띠 */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            border: "2px solid #cdc2ab",
+            borderRadius: 4,
+            padding: "24px 14px",
+          }}
+        >
+          {vertical.map((ch, i) => (
+            <div
+              key={i}
+              style={{ display: "flex", fontSize: 44, fontWeight: 700, color: INK }}
+            >
+              {ch}
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

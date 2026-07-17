@@ -61,3 +61,31 @@ export const RELATION_LABELS: Record<
 export function relationLabel(type: EventType, rel: RelationId): string {
   return RELATION_LABELS[type][rel] ?? rel;
 }
+
+/** 관계 기준선 스케일용 짧은 라벨(축에 들어가야 하므로 최대 5자 내외). */
+export const RELATION_SHORT: Record<
+  EventType,
+  Partial<Record<RelationId, string>>
+> = {
+  wedding: {
+    acquaintance: "지인",
+    friendly: "친분",
+    close_friend: "친한 친구",
+    best_friend: "절친",
+    family: "가족·친척",
+  },
+  funeral: {
+    acq_colleague: "지인·동료",
+    close: "친한 사이",
+    relative: "가까운 친척",
+    direct: "직계",
+  },
+  dol: { acquaintance: "지인", friend: "친구", relative: "친척" },
+  hwangap: { acquaintance: "지인", friend: "친구", relative: "친척" },
+  opening: { acquaintance: "지인", friend_colleague: "친구·동료", close: "친한 사이" },
+};
+
+/** (유형, 관계) → 짧은 라벨. 없으면 일반 라벨로 폴백. */
+export function relationShort(type: EventType, rel: RelationId): string {
+  return RELATION_SHORT[type][rel] ?? relationLabel(type, rel);
+}

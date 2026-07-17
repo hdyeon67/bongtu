@@ -11,6 +11,13 @@ import { KakaoShareButton } from "@/components/result/KakaoShareButton";
 import { TrackView } from "@/components/analytics/TrackView";
 import { CrossPromo } from "@/components/CrossPromo";
 import { PageAds } from "@/components/AdRails";
+import { RelationScale } from "@/components/result/RelationScale";
+import { GuideCards } from "@/components/result/GuideCards";
+import {
+  GUIDE_BY_REASON,
+  PRIMARY_GUIDE_BY_EVENT,
+  guideHref,
+} from "@/lib/content/guides";
 
 export async function generateMetadata({
   searchParams,
@@ -22,13 +29,11 @@ export async function generateMetadata({
   if (!input) return { title: "결과" };
 
   const result = buildBongtu(input);
-  const meta = getEventType(result.eventType);
-  const relLabel = relationLabel(result.eventType, result.relation);
-  const title = `${meta.label} · ${relLabel} 축의금`;
+  // 링크 미리보기는 받는 사람도 본다 → 관계 분류("그냥 아는 사이")와 금액을 노출하지 않는다.
+  // 상세는 링크를 열어야 보이고, 미리보기엔 "축의금/조의금" 정도만 남긴다.
+  const title = result.isFuneral ? "조의금" : "축의금";
   const description =
-    result.recommended !== null && result.range !== null
-      ? `추천 ${result.recommended}만원 (적정 ${result.range.min}~${result.range.max}만원). 통계·관습 기반 참고용이에요.`
-      : "경조사비 참고 가이드. 통계·관습 기반 참고용이에요.";
+    "관계와 상황만 고르면 3초 만에 추천 금액과 범위·근거·매너 팁까지. 통계·관습 기반 참고용.";
   const ogImage = `/api/og?d=${encodeURIComponent(d ?? "")}`;
 
   return {
@@ -106,25 +111,46 @@ export default async function ResultPage({
           <>
             <p className="text-xs font-medium text-ink-faint">별도 안내</p>
             <p className="mt-2 text-base font-semibold leading-relaxed">
-              {copy.reasons[0]}
+              {copy.reasons[0]?.text}
             </p>
           </>
         )}
       </section>
 
-      {/* 근거 */}
+      {/* 관계별 기준선 — 내 금액이 어디쯤인지 보여주는 설득 장치 */}
+      {result.recommended !== null && (
+        <RelationScale eventType={result.eventType} relation={result.relation} />
+      )}
+
+      {/* 근거 — 각 규칙을 설명하는 가이드로 바로 연결 */}
       {result.recommended !== null && (
         <section className="mt-5">
           <p className="mb-2 text-xs font-semibold text-ink-faint">이렇게 계산했어요</p>
           <ul className="flex flex-col gap-2">
-            {copy.reasons.map((line, i) => (
-              <li
-                key={i}
-                className="paper-card px-4 py-3 text-sm leading-relaxed text-ink-soft"
-              >
-                {line}
-              </li>
-            ))}
+            {copy.reasons.map((line) => {
+              const slug =
+                line.code === "BASE_BAND"
+                  ? PRIMARY_GUIDE_BY_EVENT[result.eventType]
+                  : GUIDE_BY_REASON[line.code];
+              return (
+                <li
+                  key={line.code}
+                  className="paper-card px-4 py-3 text-sm leading-relaxed text-ink-soft"
+                >
+                  {line.text}
+                  {slug && (
+                    <Link
+                      href={guideHref(slug)}
+                      className={`ml-1 whitespace-nowrap font-medium underline underline-offset-2 ${
+                        result.isFuneral ? "text-ink" : "text-primary"
+                      }`}
+                    >
+                      자세히
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}
@@ -178,6 +204,9 @@ export default async function ResultPage({
           )}
         </section>
       )}
+
+      {/* 가이드 카드 — 자사 콘텐츠 순환이 먼저이므로 크로스배너보다 위. 장례 포함. */}
+      <GuideCards eventType={result.eventType} />
 
       {/* 크로스 배너 — 장례 제외. 결혼은 택일(좋은날) 우선 노출. */}
       {!result.isFuneral && <CrossPromo eventType={result.eventType} />}
