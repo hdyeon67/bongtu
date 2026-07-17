@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #faf6ee; /* 크림 종이 */
+  --paper-soft: #f3ece0;
+  --ink: #2a2622; /* 잉크 */
+  --stamp: #c8493e; /* 인주 붉은색 포인트 */
+
+  /* shadcn 계열 토큰 (HSL) — 종이/잉크 팔레트 */
+  --foreground: 30 12% 15%; /* 잉크 */
+  --muted-foreground: 30 8% 42%;
+  --border: 38 38% 80%; /* 종이 딥 */
+  --primary: 6 55% 51%; /* 인주 */
+}
+
+html,
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: Pretendard, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* 은은한 종이 결 */
+  background-image: radial-gradient(
+    rgba(42, 38, 34, 0.025) 1px,
+    transparent 1px
+  );
+  background-size: 4px 4px;
+}
+
+/* 등장 애니메이션 */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes amount-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+.animate-amount-pop {
+  animation: amount-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-amount-pop {
+    animation: none;
+  }
+}
+
+/* 봉투/카드 공통 — 단정한 종이 카드 */
+.paper-card {
+  border: 1.5px solid hsl(var(--border));
+  border-radius: 18px;
+  background: #fffdf8;
+  box-shadow: 0 1px 0 0 rgba(42, 38, 34, 0.04),
+    3px 4px 0 0 rgba(42, 38, 34, 0.05);
+}
+
+/* 선택 탭 버튼 공통 */
+.pick {
+  border: 1.5px solid hsl(var(--border));
+  border-radius: 14px;
+  background: #fffdf8;
+  transition: transform 0.08s ease, border-color 0.12s ease,
+    background-color 0.12s ease;
+}
+.pick:active {
+  transform: translateY(1px);
+}
+.pick[data-selected="true"] {
+  border-color: var(--ink);
+  background: var(--paper-soft);
+}
