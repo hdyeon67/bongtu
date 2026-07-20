@@ -8,10 +8,11 @@ export function ShareRow() {
   const [copied, setCopied] = useState(false);
 
   async function copyLink() {
+    // 계측은 클립보드 작업보다 먼저 — 실패해도 공유 의도는 기록돼야 한다.
+    track("share_click", { channel: "link" });
     try {
       const url = typeof window !== "undefined" ? window.location.href : "";
       await navigator.clipboard.writeText(url);
-      track("share_click", { channel: "link" });
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {

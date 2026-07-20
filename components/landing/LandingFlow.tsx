@@ -71,6 +71,8 @@ export function LandingFlow() {
     if (t.plusOne && plusOne) input.plusOne = true;
     if (t.reciprocal && reciprocal) input.reciprocal = true;
     // 계측: 유형 + 관계밴드만(금액·PII 없음)
+    // 공통 퍼널 단계(앱 간 비교용) + 앱 고유 이벤트를 함께 발사한다.
+    track("input_submit", { category: eventType });
     track("calc_complete", { event_type: eventType, relation_band: relation });
     router.push(resultHref(input));
   }

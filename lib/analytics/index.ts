@@ -17,6 +17,8 @@ declare global {
 /** bongtu 이벤트 (analytics-spec.md §2, 프리미엄 요소 미사용). */
 export type AnalyticsEvent =
   | "landing_view"
+  // 공통 스키마(analytics-spec.md). 결과 페이지 이동 직전에 발사 — 앱 간 퍼널 비교 기준.
+  | "input_submit"
   | "calc_complete"
   | "result_view"
   | "share_click"
