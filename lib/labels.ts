@@ -3,15 +3,11 @@
 // 관계 라벨은 유형마다 뉘앙스가 달라 유형별로 둔다. 랜딩·결과 양쪽에서 재사용.
 
 import type { EventType, RelationId } from "@/lib/bongtu-engine";
+import { EVENT } from "@/lib/config/brand";
 
-/** 유형별 포인트 색(hex) — 결혼 연분홍·돌 노랑·개업 초록·환갑 금색·장례 무채색. */
-export const EVENT_COLOR: Record<EventType, string> = {
-  wedding: "#f6a8c0",
-  dol: "#f6cf5e",
-  opening: "#5fbf7e",
-  hwangap: "#c9a24b",
-  funeral: "#6b6b6b",
-};
+/** 유형별 포인트 색(hex) — 결혼 연분홍·돌 노랑·개업 초록·환갑 금색·장례 무채색.
+ *  값은 lib/config/brand.ts 단일 출처(예전엔 여기와 tailwind 두 곳에 각각 적혀 있었다). */
+export const EVENT_COLOR: Record<EventType, string> = EVENT;
 
 /** 유형 버튼 아래 짧은 부제. */
 export const EVENT_SUBTITLE: Record<EventType, string> = {

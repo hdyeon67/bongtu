@@ -1,4 +1,7 @@
 import type { Config } from "tailwindcss";
+import { EVENT, STAMP, PAPER, INK } from "./lib/config/brand";
+
+// ⚠️ 색 값은 lib/config/brand.ts 가 단일 출처다 — 여기에 새 값을 직접 적지 말 것.
 
 // 축의금 계산기 디자인 토큰 — 단정한 봉투/문구점 무드.
 // 크림 종이 배경 + 잉크 텍스트 + 경조사 유형별 포인트 색. 정보 영역은 신뢰감 있는
@@ -14,24 +17,20 @@ const config: Config = {
       colors: {
         // 크림 종이 질감
         paper: {
-          DEFAULT: "#faf6ee",
+          DEFAULT: PAPER,
           soft: "#f3ece0",
           deep: "#e8ddc9",
         },
         // 잉크 텍스트
         ink: {
-          DEFAULT: "#2a2622",
+          DEFAULT: INK,
           soft: "#575049",
           faint: "#8a8177",
         },
         // 경조사 유형별 포인트 색 (결혼 연분홍·돌 노랑·개업 초록·환갑 금색·장례 무채색)
-        event: {
-          wedding: "#f6a8c0",
-          dol: "#f6cf5e",
-          opening: "#5fbf7e",
-          hwangap: "#c9a24b",
-          funeral: "#6b6b6b",
-        },
+        event: EVENT,
+        // 인주 붉은색 포인트(= --primary). 종이·잉크 위 유일한 채색.
+        stamp: STAMP,
         // shadcn 계열 토큰
         border: "hsl(var(--border))",
         foreground: "hsl(var(--foreground))",

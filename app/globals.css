@@ -2,17 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ⚠️ 아래 색은 lib/config/brand.ts 의 미러다(CSS 는 TS 를 import 할 수 없다).
+   값을 바꾸려면 brand.ts 를 먼저 고칠 것 — 어긋나면 brand.test.ts 가 깨진다. */
 :root {
   --paper: #faf6ee; /* 크림 종이 */
   --paper-soft: #f3ece0;
   --ink: #2a2622; /* 잉크 */
-  --stamp: #c8493e; /* 인주 붉은색 포인트 */
+  --stamp: #c8493e; /* = STAMP 인주 붉은색 포인트(= --primary) */
+  --identity: #c9a24b; /* = IDENTITY 아이콘·PWA 골드 */
 
   /* shadcn 계열 토큰 (HSL) — 종이/잉크 팔레트 */
   --foreground: 30 12% 15%; /* 잉크 */
   --muted-foreground: 30 8% 42%;
   --border: 38 38% 80%; /* 종이 딥 */
-  --primary: 6 55% 51%; /* 인주 */
+  --primary: 4.8 55.6% 51.4%; /* = STAMP #c8493e (구 6 55% 51% = #c74b3d 드리프트 교정) */
 }
 
 html,
